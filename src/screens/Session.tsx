@@ -304,7 +304,7 @@ export function Session({ learn = false }: { learn?: boolean }) {
         <div className="reveal-area">
           {learn ? (
             <>
-              <div className="big-han han">{total === 0 ? '空' : '棒'}</div>
+              <div className="big-han han">{total === 0 ? '空' : '棒棒哒！'}</div>
               <h2>{total === 0 ? 'No new words left' : 'All new words learned'}</h2>
               <p className="muted">
                 {total === 0
@@ -314,13 +314,13 @@ export function Session({ learn = false }: { learn?: boolean }) {
             </>
           ) : total === 0 ? (
             <>
-              <div className="big-han han">好</div>
+              <div className="big-han han">好样的！</div>
               <h2>Nothing due right now</h2>
               <p className="muted">You're all caught up.</p>
             </>
           ) : (
             <>
-              <div className="big-han han">{correct / Math.max(1, n) >= 0.8 ? '棒' : '好'}</div>
+              <div className="big-han han">{correct / Math.max(1, n) >= 0.8 ? '棒棒哒！' : '好样的！'}</div>
               <h2>Session complete</h2>
               <p className="muted">
                 {n} reviews · {Math.round((100 * correct) / Math.max(1, n))}% correct · {mins < 1 ? '<1' : Math.round(mins)} min
