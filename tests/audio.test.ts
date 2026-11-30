@@ -22,6 +22,11 @@ it('prefers the premium Han voice over the default Mandarin voices', async () =>
   ];
   expect(chooseVoice(voices)?.voiceURI).toBe('com.apple.voice.premium.zh-CN.Han');
   expect(chooseVoice([v('Han (Premium)', 'x')])?.name).toBe('Han (Premium)');
-  expect(chooseVoice(voices.slice(0, 2))?.name).toBe('Tingting');
+  // only compact voices listed: set none, so iOS uses the voice picked in its own settings
+  expect(chooseVoice(voices.slice(0, 2))).toBeNull();
   expect(chooseVoice([voices[0]])).toBeNull();
+  // explicit choices
+  expect(chooseVoice(voices, 'com.apple.voice.compact.zh-CN.Tingting')?.name).toBe('Tingting');
+  expect(chooseVoice(voices, 'system')).toBeNull();
+  expect(chooseVoice(voices, 'gone')?.voiceURI).toBe('com.apple.voice.premium.zh-CN.Han');
 });

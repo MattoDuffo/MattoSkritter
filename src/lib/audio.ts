@@ -1,8 +1,16 @@
-let voice: SpeechSynthesisVoice | null | undefined;
+/**
+ * Which voice to use: '' = automatic, SYSTEM_VOICE = never set one (iOS then uses the voice
+ * chosen in Settings › Accessibility › Read & Speak), otherwise a voiceURI.
+ */
+export const SYSTEM_VOICE = 'system';
+let voicePref = '';
+export function setVoicePref(p: string) {
+  voicePref = p;
+}
 
 type VoiceInfo = Pick<SpeechSynthesisVoice, 'name' | 'lang' | 'voiceURI' | 'localService'>;
 
-function isMandarin(v: VoiceInfo) {
+export function isMandarin(v: VoiceInfo) {
   return /^zh([-_](CN|Hans)|$)/i.test(v.lang) || /^cmn/i.test(v.lang);
 }
 
@@ -21,21 +29,31 @@ export function voiceScore(v: VoiceInfo): number {
   return score;
 }
 
-export function chooseVoice<T extends VoiceInfo>(voices: T[]): T | null {
+/**
+ * The voice to set on an utterance, or null to leave it to the system.
+ * Automatic: a Premium/Enhanced voice if the browser lists one. Otherwise set none: iOS often
+ * doesn't list downloaded Premium voices to web apps, and setting a listed (compact) voice
+ * would override the better one picked in iOS Settings, which a plain zh-CN utterance uses.
+ */
+export function chooseVoice<T extends VoiceInfo>(voices: T[], pref = ''): T | null {
+  if (pref === SYSTEM_VOICE) return null;
+  if (pref) {
+    const v = voices.find((x) => x.voiceURI === pref);
+    if (v) return v;
+  }
   const zh = voices.filter(isMandarin);
-  if (zh.length) return zh.reduce((best, v) => (voiceScore(v) > voiceScore(best) ? v : best));
-  return voices.find((v) => v.lang.toLowerCase().startsWith('zh')) ?? null;
+  if (!zh.length) return null;
+  const best = zh.reduce((b, v) => (voiceScore(v) > voiceScore(b) ? v : b));
+  return voiceScore(best) >= 50 ? best : null;
 }
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (typeof speechSynthesis === 'undefined') return null;
-  return chooseVoice(speechSynthesis.getVoices());
-}
-
-if (typeof speechSynthesis !== 'undefined') {
-  speechSynthesis.addEventListener?.('voiceschanged', () => {
-    voice = pickVoice();
-  });
+/** Mandarin voices the browser lists, best first. */
+export function mandarinVoices(): SpeechSynthesisVoice[] {
+  if (typeof speechSynthesis === 'undefined') return [];
+  return speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith('zh') || isMandarin(v))
+    .sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
 export function canSpeak() {
@@ -87,8 +105,8 @@ export function speechText(text: string, pinyin?: string): string {
 /** Speak Mandarin text with the device's text-to-speech voice. Pass the pinyin for correct readings. */
 export function speak(text: string, pinyin?: string) {
   if (!canSpeak()) return;
-  // Re-pick until a voice turns up: iOS can return an empty list before the voices load.
-  if (!voice) voice = pickVoice();
+  // Pick afresh each time: the list can load late or change after a voice is downloaded.
+  const voice = chooseVoice(speechSynthesis.getVoices(), voicePref);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(speechText(text, pinyin));
   u.lang = 'zh-CN';

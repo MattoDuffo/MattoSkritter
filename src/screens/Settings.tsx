@@ -3,6 +3,7 @@ import { Seg, Toggle, TopBar, useToast } from '../components/common';
 import { isPersisted, lastBackupAt, requestPersistence, restoreBackup, saveBackupFile } from '../lib/backup';
 import { db, PARTS, PART_LABEL } from '../lib/db';
 import { DEFAULT_SETTINGS, useSettings } from '../lib/settings';
+import { canSpeak, mandarinVoices, speak, SYSTEM_VOICE } from '../lib/audio';
 import { go } from '../router';
 
 function shuffleText(days: number) {
@@ -24,6 +25,44 @@ function daysText(d: number) {
   if (d < 365) return `${Math.round(d / 30)} month${d < 60 ? '' : 's'}`;
   const y = Math.round((d / 365) * 2) / 2;
   return `${y} year${y === 1 ? '' : 's'}`;
+}
+
+function VoicePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [voices, setVoices] = useState(mandarinVoices);
+  useEffect(() => {
+    const refresh = () => setVoices(mandarinVoices());
+    speechSynthesis.addEventListener?.('voiceschanged', refresh);
+    const t = setTimeout(refresh, 500); // iOS may fill the list late without an event
+    return () => {
+      speechSynthesis.removeEventListener?.('voiceschanged', refresh);
+      clearTimeout(t);
+    };
+  }, []);
+  const listed = !value || value === SYSTEM_VOICE || voices.some((v) => v.voiceURI === value);
+  return (
+    <label className="field">
+      <span>Voice</span>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <select style={{ flex: 1, minWidth: 0 }} value={value} onChange={(e) => onChange(e.target.value)}>
+          <option value="">Automatic</option>
+          <option value={SYSTEM_VOICE}>iOS default (Read &amp; Speak setting)</option>
+          {voices.map((v) => (
+            <option key={v.voiceURI} value={v.voiceURI}>
+              {v.name} ({v.lang})
+            </option>
+          ))}
+          {!listed && <option value={value}>{value} (not available)</option>}
+        </select>
+        <button type="button" className="btn" onClick={() => speak('你好，我们开始学习吧。')}>
+          Test
+        </button>
+      </div>
+      <div className="small muted">
+        Automatic uses a Premium or Enhanced voice if one is listed, otherwise the voice chosen in iOS Settings › Accessibility › Read &amp; Speak ›
+        Voices › Chinese. Close and reopen the app after downloading a new voice.
+      </div>
+    </label>
+  );
 }
 
 export function Settings() {
@@ -105,6 +144,7 @@ export function Settings() {
         </label>
         <Toggle label="Auto-advance after “Got it”" sub="Moves on after about 1 second" checked={s.autoAdvance} onChange={(v) => update({ autoAdvance: v })} />
         <Toggle label="Play audio automatically" checked={s.autoplayAudio} onChange={(v) => update({ autoplayAudio: v })} />
+        {canSpeak() && <VoicePicker value={s.voice} onChange={(v) => update({ voice: v })} />}
       </div>
 
       <div className="card">

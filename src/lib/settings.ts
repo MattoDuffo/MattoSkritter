@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { db, type Part } from './db';
 import type { SchedOpts } from './srs';
+import { setVoicePref } from './audio';
 
 export interface Settings {
   sessionSize: number; // M1: remembered
@@ -12,6 +13,8 @@ export interface Settings {
   autoAdvance: boolean;
   theme: 'auto' | 'light' | 'dark';
   autoplayAudio: boolean;
+  /** '' automatic, 'system' = iOS Read & Speak voice, or a voiceURI */
+  voice: string;
   grid: 'mi' | 'tian' | 'none';
   leniency: number; // stroke matching leniency for Hanzi Writer
   hintAfterMisses: number;
@@ -38,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoAdvance: true,
   theme: 'auto',
   autoplayAudio: true,
+  voice: '',
   grid: 'mi',
   leniency: 1.8,
   hintAfterMisses: 2,
@@ -68,6 +72,7 @@ export async function loadSettings(): Promise<Settings> {
   // 1.4 was the old default: move users who never touched it to the looser new default
   if (stored.leniency === 1.4) delete stored.leniency;
   cache = { ...DEFAULT_SETTINGS, ...stored, parts: { ...DEFAULT_SETTINGS.parts, ...(stored.parts ?? {}) } };
+  setVoicePref(cache.voice);
   return cache;
 }
 
@@ -79,6 +84,7 @@ export function resetSettingsCache() {
 export async function updateSettings(patch: Partial<Settings>): Promise<Settings> {
   const cur = await loadSettings();
   cache = { ...cur, ...patch };
+  setVoicePref(cache.voice);
   await db.kv.put({ key: 'settings', value: cache });
   listeners.forEach((l) => l(cache!));
   return cache;
