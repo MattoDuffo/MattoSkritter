@@ -3,7 +3,7 @@ import { Seg, Toggle, TopBar, useToast } from '../components/common';
 import { isPersisted, lastBackupAt, requestPersistence, restoreBackup, saveBackupFile } from '../lib/backup';
 import { db, PARTS, PART_LABEL } from '../lib/db';
 import { DEFAULT_SETTINGS, useSettings } from '../lib/settings';
-import { canSpeak, mandarinVoices, speak, SYSTEM_VOICE } from '../lib/audio';
+import { canSpeak, listVoices, speak, SYSTEM_VOICE } from '../lib/audio';
 import { go } from '../router';
 
 function shuffleText(days: number) {
@@ -28,9 +28,9 @@ function daysText(d: number) {
 }
 
 function VoicePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [voices, setVoices] = useState(mandarinVoices);
+  const [voices, setVoices] = useState(listVoices);
   useEffect(() => {
-    const refresh = () => setVoices(mandarinVoices());
+    const refresh = () => setVoices(listVoices());
     speechSynthesis.addEventListener?.('voiceschanged', refresh);
     const t = setTimeout(refresh, 500); // iOS may fill the list late without an event
     return () => {
@@ -38,7 +38,8 @@ function VoicePicker({ value, onChange }: { value: string; onChange: (v: string)
       clearTimeout(t);
     };
   }, []);
-  const listed = !value || value === SYSTEM_VOICE || voices.some((v) => v.voiceURI === value);
+  const all = [...voices.chinese, ...voices.other];
+  const listed = !value || value === SYSTEM_VOICE || all.some((v) => v.voiceURI === value);
   return (
     <label className="field">
       <span>Voice</span>
@@ -46,11 +47,22 @@ function VoicePicker({ value, onChange }: { value: string; onChange: (v: string)
         <select style={{ flex: 1, minWidth: 0 }} value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">Automatic</option>
           <option value={SYSTEM_VOICE}>iOS default (Read &amp; Speak setting)</option>
-          {voices.map((v) => (
-            <option key={v.voiceURI} value={v.voiceURI}>
-              {v.name} ({v.lang})
-            </option>
-          ))}
+          <optgroup label="Chinese">
+            {voices.chinese.map((v) => (
+              <option key={v.voiceURI} value={v.voiceURI}>
+                {v.name} ({v.lang})
+              </option>
+            ))}
+          </optgroup>
+          {voices.other.length > 0 && (
+            <optgroup label="Other languages">
+              {voices.other.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </optgroup>
+          )}
           {!listed && <option value={value}>{value} (not available)</option>}
         </select>
         <button type="button" className="btn" onClick={() => speak('你好，我们开始学习吧。')}>
@@ -58,7 +70,7 @@ function VoicePicker({ value, onChange }: { value: string; onChange: (v: string)
         </button>
       </div>
       <div className="small muted">
-        Automatic uses a Premium or Enhanced voice if one is listed, otherwise the voice chosen in iOS Settings › Accessibility › Read &amp; Speak ›
+        {all.length} voice{all.length === 1 ? '' : 's'} available. Automatic uses a Premium or Enhanced voice if one is listed, otherwise the voice chosen in iOS Settings › Accessibility › Read &amp; Speak ›
         Voices › Chinese. Close and reopen the app after downloading a new voice.
       </div>
     </label>

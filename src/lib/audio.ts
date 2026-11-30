@@ -47,13 +47,16 @@ export function chooseVoice<T extends VoiceInfo>(voices: T[], pref = ''): T | nu
   return voiceScore(best) >= 50 ? best : null;
 }
 
-/** Mandarin voices the browser lists, best first. */
-export function mandarinVoices(): SpeechSynthesisVoice[] {
-  if (typeof speechSynthesis === 'undefined') return [];
-  return speechSynthesis
-    .getVoices()
-    .filter((v) => v.lang.toLowerCase().startsWith('zh') || isMandarin(v))
-    .sort((a, b) => voiceScore(b) - voiceScore(a));
+const isChinese = (v: VoiceInfo) => v.lang.toLowerCase().startsWith('zh') || isMandarin(v) || /\bhan\b/i.test(v.name);
+
+/** All voices the browser lists: Chinese ones (best first), then the rest. */
+export function listVoices(): { chinese: SpeechSynthesisVoice[]; other: SpeechSynthesisVoice[] } {
+  if (typeof speechSynthesis === 'undefined') return { chinese: [], other: [] };
+  const all = speechSynthesis.getVoices();
+  return {
+    chinese: all.filter(isChinese).sort((a, b) => voiceScore(b) - voiceScore(a)),
+    other: all.filter((v) => !isChinese(v)).sort((a, b) => a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name)),
+  };
 }
 
 export function canSpeak() {
@@ -109,8 +112,8 @@ export function speak(text: string, pinyin?: string) {
   const voice = chooseVoice(speechSynthesis.getVoices(), voicePref);
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(speechText(text, pinyin));
-  u.lang = 'zh-CN';
   if (voice) u.voice = voice;
+  u.lang = voice?.lang ?? 'zh-CN';
   u.rate = 0.85;
   speechSynthesis.speak(u);
 }
