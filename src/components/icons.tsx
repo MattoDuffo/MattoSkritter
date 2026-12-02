@@ -82,9 +82,11 @@ export const Icon = {
       <path d="M22 21H7M5 11l9 9" />
     </svg>
   ),
-  outline: () => (
+  wand: () => (
     <svg viewBox="0 0 24 24" {...P}>
-      <rect x="4" y="4" width="16" height="16" rx="2" strokeDasharray="3 3" />
+      <path d="m21.6 3.6-1.2-1.2a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.2 1.2a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8Z" />
+      <path d="m14 7 3 3" />
+      <path d="M5 6v4M3 8h4M19 14v4M17 16h4M10 2v2M9 3h2" />
     </svg>
   ),
 };

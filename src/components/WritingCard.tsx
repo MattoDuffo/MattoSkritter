@@ -279,6 +279,16 @@ export function WritingCard({
           {mode === 'quiz' && (
             <>
               <button
+                className="icon-btn"
+                aria-label="Clear and start this character again"
+                onClick={() => {
+                  stroke.current = 0;
+                  restartWriterQuiz(writerRef.current);
+                }}
+              >
+                <Icon.clear />
+              </button>
+              <button
                 className={`icon-btn ${showOutline ? 'on' : ''}`}
                 aria-label={showOutline ? 'Hide outline' : 'Show outline'}
                 aria-pressed={showOutline}
@@ -289,17 +299,7 @@ export function WritingCard({
                   setNonce(nonce + 1);
                 }}
               >
-                <Icon.outline />
-              </button>
-              <button
-                className="icon-btn"
-                aria-label="Clear and start this character again"
-                onClick={() => {
-                  stroke.current = 0;
-                  restartWriterQuiz(writerRef.current);
-                }}
-              >
-                <Icon.clear />
+                <Icon.wand />
               </button>
               <button className="icon-btn" onClick={hint} aria-label="Hint: show next stroke">
                 <Icon.hint />
