@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { BarChart } from '../components/BarChart';
+import { LevelChart } from '../components/LevelChart';
 import { TopBar } from '../components/common';
 import { PARTS, PART_LABEL } from '../lib/db';
 import { useSettings } from '../lib/settings';
 import { go } from '../router';
 import { computeStats, type Stats as S } from '../lib/stats';
+import { loadLevelInput, type LevelInput } from '../lib/proficiency';
 
 export function Stats() {
   const [s] = useSettings();
   const [st, setSt] = useState<S | null>(null);
+  const [lv, setLv] = useState<LevelInput | null>(null);
   useEffect(() => {
     if (s) computeStats(s).then(setSt);
   }, [s]);
+  useEffect(() => {
+    loadLevelInput().then(setLv);
+  }, []);
   if (!st || !s) return <div className="loading">Loading…</div>;
   const level = (n: number) => (n === 0 ? '' : n < 20 ? 'h1' : n < 50 ? 'h2' : n < 100 ? 'h3' : 'h4');
   return (
@@ -54,6 +60,26 @@ export function Stats() {
         <div className="goal-bar" style={{ marginTop: 6 }}>
           <div style={{ width: `${Math.min(100, (100 * st.today.minutes) / Math.max(1, s.dailyGoalMinutes))}%` }} />
         </div>
+      </div>
+
+      <div className="card">
+        <h2>Words by level</h2>
+        {lv ? <LevelChart input={lv} /> : <div className="small muted">Loading…</div>}
+        <details className="small muted" style={{ marginTop: 6 }}>
+          <summary>How levels are worked out</summary>
+          <p>
+            Each word's level comes from its whole review history (all its parts), not just the last grade. Every word has a
+            <i> strength</i>, about how many days you can go without forgetting it: a good grade after a break makes it grow
+            (more for “Too easy”, less for “So-so”), “Forgot” cuts it to a quarter. It also has an <i>ease</i>, an average of
+            your grades in which recent ones count most.
+          </p>
+          <p>
+            <b>Not learned</b>: not studied yet (waiting in an active list), or not yet remembered across a day.{' '}
+            <b>Very difficult</b>: forgotten more often than not. <b>Difficult</b>: shaky grades, or strength under a week.{' '}
+            <b>Easy</b>: strength of a month or more with mostly “Too easy”, or three months with mostly “Got it”.{' '}
+            <b>Learned</b>: everything in between. Tap a curve to see its value at that time; tap a level to hide or show it.
+          </p>
+        </details>
       </div>
 
       <div className="card">

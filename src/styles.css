@@ -25,6 +25,11 @@
   --t3: #3c9a5f;
   --t4: #3f76c4;
   --t5: #8a8580;
+  --lv-none: #1d1b18;
+  --lv-vhard: #d23a2a;
+  --lv-hard: #d4a20a;
+  --lv-learned: #2f8a4e;
+  --lv-easy: #2f6fb0;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
   --radius: 14px;
   color-scheme: light;
@@ -58,6 +63,11 @@
     --t3: #5cc883;
     --t4: #6e9ee8;
     --t5: #a9a49e;
+    --lv-none: #f1efe9;
+    --lv-vhard: #ef6a5c;
+    --lv-hard: #f0c93f;
+    --lv-learned: #4cb873;
+    --lv-easy: #5b9be0;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     color-scheme: dark;
   }
@@ -89,6 +99,11 @@
   --t3: #5cc883;
   --t4: #6e9ee8;
   --t5: #a9a49e;
+  --lv-none: #f1efe9;
+  --lv-vhard: #ef6a5c;
+  --lv-hard: #f0c93f;
+  --lv-learned: #4cb873;
+  --lv-easy: #5b9be0;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
 }
@@ -984,4 +999,76 @@ button.stat:active {
   color: var(--text-2);
   font-size: 14px;
   padding: 10px 12px;
+}
+
+/* Word levels over time (Progress) */
+.lv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.lv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lv-chip i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  background: var(--c);
+}
+.lv-chip.off {
+  color: var(--text-2);
+}
+.lv-chip.off i {
+  background: none;
+}
+.lv-chart {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lv-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lv-chart text {
+  font-size: 10px;
+  fill: var(--text-2);
+}
+.lv-pop {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.lv-pop b {
+  font-size: 16px;
+}
+.lv-pop i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 5px;
 }
