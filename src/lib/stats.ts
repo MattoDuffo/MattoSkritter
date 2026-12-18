@@ -30,6 +30,40 @@ export function studiedCharSet(items: Item[]): Set<string> {
   return out;
 }
 
+/** Cards the review forecast counts: not banned, of a part you study. */
+const forecastItems = (items: Item[], s: Settings) => items.filter((i) => !i.banned && s.parts[i.part] && (s.charItems || !i.charOf));
+
+/** Which forecast day a card is due on: 0 = today (or overdue), 1 = tomorrow, … */
+const forecastDay = (i: Item, todayStart: number) => (i.dueAt < todayStart + DAY ? 0 : Math.floor((i.dueAt - todayStart) / DAY));
+
+export interface DueWord {
+  wordId: string;
+  /** the word's cards due that day, in the usual part order */
+  parts: Part[];
+  /** set when the cards are for a character studied inside this word */
+  charOf?: string;
+  /** earliest due time of those cards */
+  dueAt: number;
+}
+
+/** The words with cards due on forecast day `day` (0 = today, overdue included), soonest first. */
+export function dueOnDay(items: Item[], s: Settings, day: number, now = Date.now()): DueWord[] {
+  const start = dayStart(now, s.dayStartHour);
+  const by = new Map<string, DueWord>();
+  for (const i of forecastItems(items, s)) {
+    if (forecastDay(i, start) !== day) continue;
+    const w = by.get(i.wordId);
+    if (w) {
+      w.parts.push(i.part);
+      w.dueAt = Math.min(w.dueAt, i.dueAt);
+    } else by.set(i.wordId, { wordId: i.wordId, parts: [i.part], charOf: i.charOf, dueAt: i.dueAt });
+  }
+  const order = (p: Part) => PARTS.indexOf(p);
+  return [...by.values()]
+    .map((w) => ({ ...w, parts: w.parts.sort((a, b) => order(a) - order(b)) }))
+    .sort((a, b) => a.dueAt - b.dueAt || a.wordId.localeCompare(b.wordId));
+}
+
 export async function computeStats(s: Settings, now = Date.now()): Promise<Stats> {
   const reviews = await db.reviews.toArray();
   const items = await db.items.toArray();
@@ -59,10 +93,9 @@ export async function computeStats(s: Settings, now = Date.now()): Promise<Stats
   }
 
   const forecast: Stats['forecast'] = [];
-  const active = items.filter((i) => !i.banned && s.parts[i.part] && (s.charItems || !i.charOf));
   const counts = new Array<number>(FORECAST_DAYS).fill(0);
-  for (const i of active) {
-    const d = i.dueAt < start + DAY ? 0 : Math.floor((i.dueAt - start) / DAY);
+  for (const i of forecastItems(items, s)) {
+    const d = forecastDay(i, start);
     if (d < FORECAST_DAYS) counts[d]++;
   }
   for (let d = 0; d < FORECAST_DAYS; d++) {

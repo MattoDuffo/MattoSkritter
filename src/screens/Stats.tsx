@@ -1,17 +1,35 @@
 import { useEffect, useState } from 'react';
 import { BarChart } from '../components/BarChart';
 import { LevelChart } from '../components/LevelChart';
-import { TopBar } from '../components/common';
-import { PARTS, PART_LABEL } from '../lib/db';
+import { Pinyin, TopBar } from '../components/common';
+import { db, PARTS, PART_LABEL, type Word } from '../lib/db';
 import { useSettings } from '../lib/settings';
 import { go } from '../router';
-import { computeStats, type Stats as S } from '../lib/stats';
+import { computeStats, dueOnDay, type DueWord, type Stats as S } from '../lib/stats';
 import { loadLevelInput, type LevelInput } from '../lib/proficiency';
 
 export function Stats() {
   const [s] = useSettings();
   const [st, setSt] = useState<S | null>(null);
   const [lv, setLv] = useState<LevelInput | null>(null);
+  // Upcoming reviews: the tapped day and the words due on it
+  const [day, setDay] = useState<number | null>(null);
+  const [dueWords, setDueWords] = useState<{ list: DueWord[]; words: Map<string, Word> } | null>(null);
+  useEffect(() => {
+    if (day === null || !s) {
+      setDueWords(null);
+      return;
+    }
+    let live = true;
+    (async () => {
+      const list = dueOnDay(await db.items.toArray(), s, day);
+      const words = new Map(((await db.words.bulkGet(list.map((w) => w.wordId))).filter(Boolean) as Word[]).map((w) => [w.id, w]));
+      if (live) setDueWords({ list, words });
+    })();
+    return () => {
+      live = false;
+    };
+  }, [day, s]);
   useEffect(() => {
     if (s) computeStats(s).then(setSt);
   }, [s]);
@@ -91,7 +109,19 @@ export function Stats() {
             l2: f.day === 1 ? f.month : String(f.day),
             mark: f.day === 1,
           }))}
+          selected={day}
+          onSelect={(i) => setDay(day === i ? null : i)}
         />
+        {day === null ? (
+          <p className="small muted" style={{ margin: '6px 0 0' }}>
+            Tap a day to see the words due.
+          </p>
+        ) : (
+          <DueList
+            title={day === 0 ? 'Today (and overdue)' : `${st.forecast[day].label} ${st.forecast[day].day} ${st.forecast[day].month}`}
+            due={dueWords}
+          />
+        )}
       </div>
 
       <div className="card">
@@ -125,5 +155,50 @@ export function Stats() {
         {st.totalReviews} reviews in total · {st.bannedWords} banned word{st.bannedWords === 1 ? '' : 's'}
       </p>
     </div>
+  );
+}
+
+/** The words with cards due on the tapped forecast day. */
+function DueList({ title, due }: { title: string; due: { list: DueWord[]; words: Map<string, Word> } | null }) {
+  if (!due) return <div className="small muted" style={{ marginTop: 10 }}>Loading…</div>;
+  const cards = due.list.reduce((n, w) => n + w.parts.length, 0);
+  return (
+    <>
+      <div className="due-day-head">
+        <b>{title}</b>
+        <span className="small muted">
+          {cards} card{cards === 1 ? '' : 's'} · {due.list.length} word{due.list.length === 1 ? '' : 's'}
+        </span>
+      </div>
+      {due.list.length === 0 ? (
+        <p className="small muted" style={{ margin: 0 }}>
+          Nothing due that day.
+        </p>
+      ) : (
+        <div className="list" style={{ margin: 0 }}>
+          {due.list.map((d) => {
+            const w = due.words.get(d.wordId);
+            return (
+              <button key={d.wordId} className="list-item" onClick={() => go({ name: 'word', id: d.wordId })}>
+                <span className="han">{d.wordId}</span>
+                <div className="grow">
+                  {w && (
+                    <div className="small">
+                      <Pinyin value={w.pinyin} />
+                    </div>
+                  )}
+                  {w && <div className="small muted ellipsis">{w.def}</div>}
+                  <div className="small due-parts">
+                    {d.parts.map((p) => PART_LABEL[p]).join(' · ')}
+                    {d.charOf && ` (in ${d.charOf})`}
+                  </div>
+                </div>
+                <span className="chev">›</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </>
   );
 }

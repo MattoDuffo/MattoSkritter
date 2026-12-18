@@ -1325,3 +1325,29 @@ svg.parts-overlay {
   background: var(--surface);
   gap: 10px;
 }
+.bars.tappable button.bar {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 10px;
+  color: inherit;
+  cursor: pointer;
+}
+.bars.picking .bar:not(.selected) div {
+  opacity: 0.35;
+}
+.bars .bar.selected .n,
+.bars .bar.selected .l {
+  color: var(--accent);
+  font-weight: 700;
+}
+.due-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0 6px;
+}
+.due-parts {
+  color: var(--text-2);
+}
