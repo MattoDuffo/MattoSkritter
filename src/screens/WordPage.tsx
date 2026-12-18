@@ -4,7 +4,7 @@ import { Breakdown } from '../components/Breakdown';
 import { Pinyin, TopBar, useToast } from '../components/common';
 import { Grid, Writer } from '../components/Writer';
 import { speak } from '../lib/audio';
-import { loadChars } from '../lib/chars';
+import { loadChars, mnemonicFromBreakdown } from '../lib/chars';
 import { db, PART_LABEL, type Item, type Word, type WordList } from '../lib/db';
 import { dictLoaded, loadDict, lookup, type DictEntry } from '../lib/dict';
 import { hanChars } from '../lib/pinyin';
@@ -174,6 +174,11 @@ export function WordPage({ id }: { id: string }) {
         <div className="card">
           <h2>Notes &amp; mnemonic</h2>
           <textarea value={notes} placeholder="Your notes, a mnemonic…" onChange={(e) => setNotes(e.target.value)} />
+          {!notes.trim() && charsReady && mnemonicFromBreakdown(id) && (
+            <button className="btn" style={{ marginTop: 8 }} onClick={() => setNotes(mnemonicFromBreakdown(id))}>
+              Start from breakdown
+            </button>
+          )}
           {notes !== (word.notes ?? '') && (
             <button
               className="btn primary"

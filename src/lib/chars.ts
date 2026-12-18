@@ -241,3 +241,30 @@ export function alsoUses(c: string, studied: Set<string>, usage: (ch: string) =>
     .sort((a, b) => Number(studied.has(b)) - Number(studied.has(a)) || usage(b) - usage(a))
     .slice(0, limit);
 }
+
+/** The role of each top-level part of a character (index = group in `strokeGroups`). */
+export function groupRoles(c: string): Role[] {
+  const info = charInfo(c);
+  if (!info) return [];
+  const n = Math.max(0, ...info.strokeGroups) + 1;
+  const roles: Role[] = Array(n).fill('part');
+  for (const p of components(c)) if (p.role !== 'part') roles[p.group] = p.role;
+  return roles;
+}
+
+/** A starting point for a mnemonic: "妈 = 女 woman (meaning) + 马 mǎ (sound)", one line per character. */
+export function mnemonicFromBreakdown(word: string): string {
+  const lines: string[] = [];
+  for (const c of new Set(Array.from(word))) {
+    const info = charInfo(c);
+    if (!info) continue;
+    const parts = components(c).filter((p, i, a) => a.findIndex((q) => q.char === p.char) === i);
+    const desc = parts.map((p) =>
+      p.role === 'sound' ? `${p.char} ${p.pinyin} (sound)` : p.role === 'meaning' ? `${p.char} ${p.meaning} (meaning)` : `${p.char} ${p.meaning}`.trim(),
+    );
+    const hint = info.type !== 'pictophonetic' && info.hint ? ` — ${info.hint.replace(/[.]$/, '')}` : '';
+    if (desc.length) lines.push(`${c} = ${desc.join(' + ')}${hint}`);
+    else if (info.hint) lines.push(`${c}: ${info.hint.replace(/[.]$/, '')}`);
+  }
+  return lines.join('\n');
+}

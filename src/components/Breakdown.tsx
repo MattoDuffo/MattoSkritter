@@ -1,6 +1,87 @@
-import { alsoUses, charInfo, components, explain, soundMatch, type CharInfo, type Component } from '../lib/chars';
+import HanziWriter, { type CharacterJson } from 'hanzi-writer';
+import { useEffect, useState } from 'react';
+import { alsoUses, charInfo, charsLoaded, components, explain, groupRoles, loadChars, soundMatch, type CharInfo, type Component, type Role } from '../lib/chars';
 import { charUsage } from '../lib/dict';
+import { loadStrokes } from '../lib/strokes';
 import { go } from '../router';
+
+/** True once the character breakdown data is loaded (starts loading it). */
+export function useCharsReady(): boolean {
+  const [ready, setReady] = useState(charsLoaded());
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    loadChars()
+      .then(() => live && setReady(true))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [ready]);
+  return ready;
+}
+
+const OTHER_COLORS = ['var(--g2)', 'var(--g1)', 'var(--t5)', 'var(--hint)'];
+
+/** One colour per top-level part: meaning blue, sound green, other parts in turn. */
+export function partColors(c: string): string[] {
+  let k = 0;
+  return groupRoles(c).map((r: Role) => (r === 'meaning' ? 'var(--g4)' : r === 'sound' ? 'var(--g3)' : OTHER_COLORS[k++ % OTHER_COLORS.length]));
+}
+
+/** The character drawn with each part's strokes in its own colour, over a writing canvas. */
+export function PartsOverlay({ char, size }: { char: string; size: number }) {
+  const [data, setData] = useState<CharacterJson | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadStrokes(char)
+      .then((d) => live && setData(d))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [char]);
+  const info = charInfo(char);
+  if (!data || !info) return null;
+  const colors = partColors(char);
+  // stroke data and breakdown come from the same source, but don't colour if they disagree
+  const groups = info.strokeGroups.length === data.strokes.length ? info.strokeGroups : [];
+  const t = HanziWriter.getScalingTransform(size, size, Math.round(size * 0.05));
+  return (
+    <svg className="ink parts-overlay" width={size} height={size} aria-hidden>
+      <g transform={t.transform}>
+        {data.strokes.map((d, i) => (
+          <path key={i} d={d} fill={groups[i] >= 0 && colors[groups[i]] ? colors[groups[i]] : 'var(--ink)'} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** One line on how a character is built, with its parts in their overlay colours. */
+export function PartsLine({ char, showChar }: { char: string; showChar?: boolean }) {
+  const info = charInfo(char);
+  if (!info) return null;
+  const text = explain(info);
+  const parts = components(char).filter((p, i, a) => a.findIndex((q) => q.char === p.char) === i);
+  if (!text && !parts.length) return null;
+  const colors = partColors(char);
+  return (
+    <div className="parts-line">
+      {showChar && <span className="han parts-line-char">{char}</span>}
+      {parts.length > 0 && (
+        <span className="parts-chips">
+          {parts.map((p, i) => (
+            <span key={i} className="han parts-chip" style={{ color: colors[p.group] }}>
+              {p.char}
+            </span>
+          ))}
+        </span>
+      )}
+      {text && <span className="small">{text}</span>}
+    </div>
+  );
+}
 
 const ROLE_LABEL = { meaning: 'meaning', sound: 'sound', part: 'part' } as const;
 

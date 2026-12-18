@@ -1,10 +1,12 @@
 import type HanziWriter from 'hanzi-writer';
 import { useEffect, useRef, useState } from 'react';
 import { speak } from '../lib/audio';
+import { charInfo, components } from '../lib/chars';
 import type { StoredCard, Word } from '../lib/db';
 import { hanChars } from '../lib/pinyin';
 import { schedOpts, type Settings } from '../lib/settings';
 import type { Grade4 } from '../lib/srs';
+import { PartsLine, PartsOverlay, useCharsReady } from './Breakdown';
 import { GradeBar, Pinyin, useCanvasSize } from './common';
 import { Icon } from './icons';
 import { Grid, restartWriterQuiz, revealWriterChar, Writer } from './Writer';
@@ -69,6 +71,9 @@ export function WritingCard({
   // quiz: pinyin stays hidden until asked for (or the word is written)
   const [pinyinShown, setPinyinShown] = useState(mode === 'trace' || !!restored);
   const [error, setError] = useState(false);
+  // grading step: the character's parts shown in colour
+  const [partsShown, setPartsShown] = useState(false);
+  const charsReady = useCharsReady();
   const writerRef = useRef<HanziWriter | null>(null);
   const cur = useRef<CharResult>({ mistakes: 0, drawn: 0, hinted: false, revealed: false });
   const stroke = useRef(0);
@@ -77,6 +82,7 @@ export function WritingCard({
     cur.current = { mistakes: 0, drawn: 0, hinted: false, revealed: false };
     stroke.current = 0;
     setShowOutline(false);
+    setPartsShown(false);
   };
   useEffect(resetChar, [idx]);
 
@@ -263,6 +269,7 @@ export function WritingCard({
             onComplete: () => finishChar(),
           }}
         />
+        {partsShown && charDone && <PartsOverlay char={chars[idx]} size={size} />}
       </div>
       {awaitNext && (
         <>
@@ -322,18 +329,34 @@ export function WritingCard({
             {curResult.revealed ? ' · revealed' : ''}
             {last && capBefore < 4 && ` · word graded by its worst character`}
           </div>
+          {charsReady && <CharParts char={chars[idx]} shown={partsShown} onToggle={() => setPartsShown(!partsShown)} />}
           <GradeBar
             key={`${idx}-${nonce}-${shownDone}`}
             card={last ? card : undefined}
             sched={schedOpts(settings)}
             cap={last ? capBefore : undefined}
             auto={auto}
-            autoAdvance={settings.autoAdvance && !shownDone}
+            autoAdvance={settings.autoAdvance && !shownDone && !partsShown}
             onGrade={gradeCurrent}
           />
         </>
       )}
       {finished && mode === 'trace' && <div className="feedback ok">Nice — now you'll write it from memory later.</div>}
     </>
+  );
+}
+
+/** Grading step: how the character is built, and a button to colour its parts on the canvas. */
+function CharParts({ char, shown, onToggle }: { char: string; shown: boolean; onToggle: () => void }) {
+  if (!components(char).length && !charInfo(char)?.hint) return null;
+  return (
+    <div className="char-parts">
+      <PartsLine char={char} />
+      {components(char).length > 0 && (
+        <button className="show-pinyin" onClick={onToggle} aria-pressed={shown}>
+          {shown ? 'Hide parts' : 'Show parts'}
+        </button>
+      )}
+    </div>
   );
 }

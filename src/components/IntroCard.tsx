@@ -3,6 +3,8 @@ import { speak } from '../lib/audio';
 import type { Word } from '../lib/db';
 import { hanChars } from '../lib/pinyin';
 import type { Settings } from '../lib/settings';
+import { components } from '../lib/chars';
+import { PartsLine, PartsOverlay, useCharsReady } from './Breakdown';
 import { Pinyin } from './common';
 import { Icon } from './icons';
 import { Grid, Writer } from './Writer';
@@ -22,6 +24,10 @@ export function IntroCard({
   const chars = hanChars(word.simp);
   const size = Math.min(160, Math.floor((Math.min(window.innerWidth, 560) - 48) / Math.min(chars.length, 3)));
   const [nonce, setNonce] = useState(0);
+  const [partsShown, setPartsShown] = useState(false);
+  const charsReady = useCharsReady();
+  const unique = [...new Set(chars)];
+  const hasParts = charsReady && unique.some((c) => components(c).length > 0);
   useEffect(() => {
     if (settings.autoplayAudio) speak(word.simp, word.pinyin);
   }, [word.simp, settings.autoplayAudio]);
@@ -36,6 +42,7 @@ export function IntroCard({
             <div key={i} className="mini-canvas" style={{ width: size, height: size }}>
               <Grid size={size} kind={settings.grid} />
               <Writer char={c} size={size} mode="animate" nonce={nonce} />
+              {partsShown && <PartsOverlay char={c} size={size} />}
             </div>
           ))}
         </div>
@@ -44,13 +51,32 @@ export function IntroCard({
             <Pinyin value={word.pinyin} />
           </div>
           <div className="def">{word.def}</div>
-          {word.notes && <div className="small muted" style={{ marginTop: 6 }}>{word.notes}</div>}
+          {word.notes && <div className="small muted" style={{ marginTop: 6, whiteSpace: 'pre-line' }}>{word.notes}</div>}
         </div>
+        {charsReady && (
+          <div className="intro-parts">
+            {unique.map((c) => (
+              <PartsLine key={c} char={c} showChar={unique.length > 1} />
+            ))}
+            {hasParts && (
+              <button className="show-pinyin" onClick={() => setPartsShown(!partsShown)} aria-pressed={partsShown}>
+                {partsShown ? 'Hide parts' : 'Show parts'}
+              </button>
+            )}
+          </div>
+        )}
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
           <button className="icon-btn" onClick={() => speak(word.simp, word.pinyin)} aria-label="Play audio">
             <Icon.sound />
           </button>
-          <button className="icon-btn" onClick={() => setNonce(nonce + 1)} aria-label="Replay animation">
+          <button
+            className="icon-btn"
+            onClick={() => {
+              setPartsShown(false);
+              setNonce(nonce + 1);
+            }}
+            aria-label="Replay animation"
+          >
             <Icon.play />
           </button>
         </div>

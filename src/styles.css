@@ -609,7 +609,9 @@ button.stat:active {
   font-size: 20px;
   font-weight: 600;
 }
-.prompt .show-pinyin {
+.prompt .show-pinyin,
+.char-parts .show-pinyin,
+.intro-parts .show-pinyin {
   display: block;
   margin: 2px auto;
   border: 1px solid var(--border);
@@ -1153,4 +1155,46 @@ button.stat:active {
   font-size: 18px;
   padding: 3px 10px;
   cursor: pointer;
+}
+.mini-canvas > svg.ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+svg.parts-overlay {
+  background: var(--surface);
+}
+.parts-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  text-align: center;
+  margin: 4px 0;
+}
+.parts-line-char {
+  font-size: 18px;
+}
+.parts-chips {
+  display: inline-flex;
+  gap: 4px;
+}
+.parts-chip {
+  font-size: 18px;
+  font-weight: 600;
+}
+.char-parts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: -4px 0 8px;
+}
+.intro-parts {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }

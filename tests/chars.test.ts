@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, expect, it } from 'vitest';
-import { alsoUses, charInfo, charsWithRole, components, explain, parseIds, setCharRows, soundMatch, unmark, type CharRow } from '../src/lib/chars';
+import { alsoUses, charInfo, charsWithRole, groupRoles, mnemonicFromBreakdown, components, explain, parseIds, setCharRows, soundMatch, unmark, type CharRow } from '../src/lib/chars';
 
 beforeAll(() => {
   // the real data, as built by scripts/build-data.mjs
@@ -77,4 +77,15 @@ it('lists only characters that share the part in the same role', () => {
   expect(sound).toEqual(expect.arrayContaining(['妈', '吗']));
   expect(sound).not.toContain('验'); // contains 马, but its sound comes from 佥
   expect(alsoUses('讠', new Set(), usage, 500, 'meaning')).toContain('说');
+});
+
+it('knows the role of each stroke group', () => {
+  expect(groupRoles('妈')).toEqual(['meaning', 'sound']);
+  expect(groupRoles('我')).toEqual(['part', 'part']);
+});
+
+it('drafts a mnemonic from the breakdown', () => {
+  expect(mnemonicFromBreakdown('妈妈')).toBe('妈 = 女 woman (meaning) + 马 mǎ (sound)');
+  expect(mnemonicFromBreakdown('我')).toBe('我 = 扌 hand + 戈 spear — A hand 扌 holding a weapon 戈');
+  expect(mnemonicFromBreakdown('abc')).toBe('');
 });
