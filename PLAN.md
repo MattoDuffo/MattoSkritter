@@ -205,6 +205,15 @@ Your must-haves (section 0) are built in Phases 0–3. Further ideas to choose f
 - Different SRS tuning per list, plus "cram" mode before exams.
 - A detailed stats export (CSV) and a custom dashboard.
 
+### Phase 7 — Example sentences and character breakdown (in progress)
+Detailed plan: [docs/plan-sentences-and-components.md](docs/plan-sentences-and-components.md).
+- [ ] Character breakdown data (Make Me a Hanzi `dictionary.txt` → `chars.json`) and `src/lib/chars.ts`.
+- [ ] Breakdown card on the word page: components (meaning / sound), hint, sound check, "also uses".
+- [ ] Component stroke colouring on the writing card, hint on the intro card, mnemonic pre-fill.
+- [ ] Example sentence data (Tatoeba, simplified, segmented, with pinyin) → `sentences.v1.json` + index.
+- [ ] Examples card on the word page (pinyin toggle, audio, tappable words).
+- [ ] One example sentence on answer, writing and intro cards (Settings toggle); Tatoeba credit.
+
 ---
 
 ## 4b. Skritter export format (from your 5 real exports)
