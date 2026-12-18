@@ -214,6 +214,12 @@ Detailed plan: [docs/plan-sentences-and-components.md](docs/plan-sentences-and-c
 - [x] Examples card on the word page (pinyin toggle, audio, tappable words).
 - [x] One example sentence on answer, writing and intro cards (Settings toggle); Tatoeba credit.
 
+### Phase 8 — Leech handling ✅ done (2026-12-18)
+- [x] A card is a leech after N lapses (Settings, default 6, can be turned off); flagged again every N/2 lapses.
+- [x] When a card becomes a leech, the session stops on a sheet: breakdown, example, your mnemonic
+      (draft from the breakdown), and Keep going / Start word over / Ban word.
+- [x] Leeches list (from Home), with "Practise leeches now" (all leech cards, due or not); Leech marker on the word page.
+
 ---
 
 ## 4b. Skritter export format (from your 5 real exports)

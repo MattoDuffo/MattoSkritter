@@ -3,13 +3,15 @@ import { IntroCard } from '../components/IntroCard';
 import { Icon } from '../components/icons';
 import { RevealCard } from '../components/RevealCard';
 import { ToneCard } from '../components/ToneCard';
+import { LeechSheet } from '../components/LeechSheet';
 import { WritingCard, type CharResult } from '../components/WritingCard';
 import { Sheet, useToast } from '../components/common';
 import { db, PART_LABEL, type Item, type StoredCard, type Word } from '../lib/db';
-import { buildSession, pendingNewWords, redoRound, stepsAfterIntro, topUpLearn, type Step } from '../lib/queue';
+import { becameLeech } from '../lib/leech';
+import { buildLeechSession, buildSession, pendingNewWords, redoRound, stepsAfterIntro, topUpLearn, type Step } from '../lib/queue';
 import { loadSettings, schedOpts, type Settings } from '../lib/settings';
 import { review, type Grade4 } from '../lib/srs';
-import { introduceWord, markKnown, setBanned, upsertWord } from '../lib/words';
+import { introduceWord, markKnown, resetWord, setBanned, upsertWord } from '../lib/words';
 import { go } from '../router';
 
 interface HistoryEntry {
@@ -31,8 +33,9 @@ interface Snapshot {
 /**
  * A practice session (reviews only), or with `learn` an endless run of new words from the active
  * lists: each word is introduced, traced and quizzed, with the next word queued as you go.
+ * With `drill`, a practice session of your leech cards, due or not.
  */
-export function Session({ learn = false }: { learn?: boolean }) {
+export function Session({ learn = false, drill = false }: { learn?: boolean; drill?: boolean }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [steps, setSteps] = useState<Step[] | null>(null);
   const [idx, setIdx] = useState(0);
@@ -40,6 +43,8 @@ export function Session({ learn = false }: { learn?: boolean }) {
   const [item, setItem] = useState<Item | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [menu, setMenu] = useState(false);
+  // a card that just became a leech: the session waits on the leech sheet
+  const [leech, setLeech] = useState<{ word: Word; item: Item } | null>(null);
   const [editing, setEditing] = useState<{ pinyin: string; def: string } | null>(null);
   const [results, setResults] = useState<{ grade: Grade4; ms: number; retry: boolean }[]>([]);
   // Practice mode goes in rounds: where each round starts in `steps`. A round's "Forgot" cards are
@@ -69,7 +74,7 @@ export function Session({ learn = false }: { learn?: boolean }) {
       pending.current = await pendingNewWords();
       setSteps(topUpLearn([], pending.current, -1));
     } else {
-      const { steps } = await buildSession(s, { size: s.sessionSize });
+      const { steps } = drill ? await buildLeechSession(s, { size: Math.max(s.sessionSize, 50) }) : await buildSession(s, { size: s.sessionSize });
       setSteps(steps);
     }
     setIdx(0);
@@ -77,7 +82,7 @@ export function Session({ learn = false }: { learn?: boolean }) {
     setResults([]);
     setRounds([0]);
     dropped.current = new Set();
-  }, [learn]);
+  }, [learn, drill]);
 
   useEffect(() => {
     start();
@@ -213,6 +218,39 @@ export function Session({ learn = false }: { learn?: boolean }) {
     const snapshot: Snapshot = { results: info.results, answers: info.answers };
     setHistory((h) => [...h, { idx, itemId: item.id, prevCard: item.card, reviewId, insertedRetryAt, grade: g, snapshot }]);
     setResults((r) => [...r, { grade: g, ms, retry: !!step.retry }]);
+    if (word && becameLeech(item.card, card, settings!.leechLapses)) {
+      setLeech({ word, item: { ...item, card } });
+      return;
+    }
+    next();
+  };
+
+  const saveNotes = async (w: Word, notes?: string) => {
+    if (notes === undefined) return;
+    await upsertWord({ simp: w.simp, pinyin: w.pinyin, def: w.def, notes, source: w.source });
+  };
+  const leechKeep = async (notes?: string) => {
+    if (!leech) return;
+    await saveNotes(leech.word, notes);
+    if (notes !== undefined) showToast('Mnemonic saved');
+    setLeech(null);
+    next();
+  };
+  const leechReset = async (notes?: string) => {
+    if (!leech) return;
+    await saveNotes(leech.word, notes);
+    await resetWord(leech.word.id);
+    skipWord(leech.word.id);
+    showToast(`${leech.word.simp} starts over — it comes back as a new card`);
+    setLeech(null);
+    next();
+  };
+  const leechBan = async () => {
+    if (!leech) return;
+    await setBanned(leech.word.id, true);
+    skipWord(leech.word.id);
+    showToast(`${leech.word.simp} banned — it won't be shown again`);
+    setLeech(null);
     next();
   };
 
@@ -315,13 +353,13 @@ export function Session({ learn = false }: { learn?: boolean }) {
           ) : total === 0 ? (
             <>
               <div className="big-han han">好样的！</div>
-              <h2>Nothing due right now</h2>
-              <p className="muted">You're all caught up.</p>
+              <h2>{drill ? 'No leeches' : 'Nothing due right now'}</h2>
+              <p className="muted">{drill ? 'No card has been forgotten often enough to count as a leech.' : "You're all caught up."}</p>
             </>
           ) : (
             <>
               <div className="big-han han">{correct / Math.max(1, n) >= 0.8 ? '棒棒哒！' : '好样的！'}</div>
-              <h2>Session complete</h2>
+              <h2>{drill ? 'Leeches practised' : 'Session complete'}</h2>
               <p className="muted">
                 {n} reviews · {Math.round((100 * correct) / Math.max(1, n))}% correct · {mins < 1 ? '<1' : Math.round(mins)} min
               </p>
@@ -427,6 +465,16 @@ export function Session({ learn = false }: { learn?: boolean }) {
       )}
       {!word && <div className="loading">…</div>}
 
+      {leech && (
+        <LeechSheet
+          word={leech.word}
+          item={leech.item}
+          examples={settings.exampleSentences}
+          onKeep={leechKeep}
+          onReset={leechReset}
+          onBan={leechBan}
+        />
+      )}
       {menu && word && (
         <Sheet onClose={() => setMenu(false)}>
           <div className="small muted" style={{ padding: '6px 12px' }}>

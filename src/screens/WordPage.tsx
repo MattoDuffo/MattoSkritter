@@ -6,6 +6,7 @@ import { Pinyin, TopBar, useToast } from '../components/common';
 import { Grid, Writer } from '../components/Writer';
 import { speak } from '../lib/audio';
 import { loadChars, mnemonicFromBreakdown } from '../lib/chars';
+import { isLeech } from '../lib/leech';
 import { db, PART_LABEL, type Item, type Word, type WordList } from '../lib/db';
 import { dictLoaded, loadDict, lookup, type DictEntry } from '../lib/dict';
 import { hanChars } from '../lib/pinyin';
@@ -115,7 +116,7 @@ export function WordPage({ id }: { id: string }) {
           ) : (
             <div className="kv">
               {items.map((i) => (
-                <FragmentRow key={i.id} item={i} now={now} />
+                <FragmentRow key={i.id} item={i} now={now} leechAt={s.leechLapses} />
               ))}
             </div>
           )}
@@ -244,7 +245,7 @@ export function WordPage({ id }: { id: string }) {
   );
 }
 
-function FragmentRow({ item, now }: { item: Item; now: number }) {
+function FragmentRow({ item, now, leechAt }: { item: Item; now: number; leechAt: number }) {
   const c = item.card;
   const due = item.dueAt <= now ? 'due now' : `in ${formatInterval(item.dueAt - now)}`;
   const state = item.banned ? 'banned' : c.state === 0 ? 'new' : `${c.reps} review${c.reps === 1 ? '' : 's'}, ${c.lapses} lapse${c.lapses === 1 ? '' : 's'}`;
@@ -252,6 +253,7 @@ function FragmentRow({ item, now }: { item: Item; now: number }) {
     <>
       <span className="muted">{PART_LABEL[item.part]}</span>
       <span>
+        {!item.banned && isLeech(c, leechAt) && <span className="pill leech-pill" style={{ marginRight: 6 }}>Leech</span>}
         {state} · {due}
         {item.charOf ? <span className="small muted"> (from {item.charOf})</span> : null}
       </span>

@@ -1,5 +1,6 @@
 import { db, type Item, type Part } from './db';
 import { dayStart, type Settings } from './settings';
+import { isLeech, leechWords } from './leech';
 import { isStruggling } from './srs';
 
 export type Step =
@@ -14,6 +15,7 @@ export interface StudyStatus {
   struggling: number; // distinct struggling words
   introducedToday: number;
   newAvailable: number; // words in active lists not yet introduced
+  leeches: number; // words with a leech card
 }
 
 const enabled = (s: Settings, item: Item) =>
@@ -66,6 +68,7 @@ export async function studyStatus(s: Settings, now = Date.now()): Promise<StudyS
     struggling,
     introducedToday,
     newAvailable: pending.length,
+    leeches: leechWords(items, s.leechLapses).length,
   };
 }
 
@@ -140,6 +143,21 @@ export async function buildSession(s: Settings, opts: { size: number; now?: numb
   const reviewItems = [...unseen, ...due].slice(0, Math.max(0, Math.min(opts.size, status.reviewCapLeft)));
   const steps: Step[] = spreadByWord(
     reviewItems.map((i) => ({ kind: 'review' as const, itemId: i.id, wordId: i.wordId, part: i.part, family: i.charOf ?? i.wordId })),
+  );
+  return { steps };
+}
+
+/**
+ * Practise leeches: every leech card, due or not (worst first, at most `size`), spread so a
+ * word's cards don't come one after the other.
+ */
+export async function buildLeechSession(s: Settings, opts: { size: number; now?: number }): Promise<{ steps: Step[] }> {
+  const items = (await activeItems(s, opts.now ?? Date.now()))
+    .filter((i) => isLeech(i.card, s.leechLapses))
+    .sort((a, b) => b.card.lapses - a.card.lapses)
+    .slice(0, opts.size);
+  const steps: Step[] = spreadByWord(
+    items.map((i) => ({ kind: 'review' as const, itemId: i.id, wordId: i.wordId, part: i.part, family: i.charOf ?? i.wordId })),
   );
   return { steps };
 }

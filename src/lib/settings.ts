@@ -31,6 +31,8 @@ export interface Settings {
   maxIntervalDays: number;
   /** recall probability aimed for when a card comes due (higher = shorter intervals) */
   targetRecall: number;
+  /** a card becomes a leech after this many lapses (0 = never) */
+  leechLapses: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   minIntervalMinutes: 30,
   maxIntervalDays: 365,
   targetRecall: 0.95,
+  leechLapses: 6,
 };
 
 /** The scheduling settings, as the scheduler takes them. */

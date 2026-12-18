@@ -142,6 +142,16 @@ export function Home() {
         </button>
       </div>
 
+      {status.leeches > 0 && (
+        <button className="list-item leech-link" onClick={() => go({ name: 'collection', kind: 'leeches' })}>
+          <span className="pill leech-pill">Leech</span>
+          <span className="grow">
+            {status.leeches} word{status.leeches === 1 ? '' : 's'} you keep forgetting
+          </span>
+          <span className="chev">›</span>
+        </button>
+      )}
+
       {stats && (
         <div className="stat-row" style={{ marginTop: 16 }}>
           <button className="stat" onClick={() => go({ name: 'collection', kind: 'studied' })}>

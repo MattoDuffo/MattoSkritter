@@ -14,6 +14,7 @@ function shuffleText(days: number) {
 
 // slider stops for the interval bounds
 const MIN_STOPS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 1440]; // minutes
+const LEECH_STOPS = [0, 3, 4, 5, 6, 7, 8, 10, 12, 15]; // lapses, 0 = off
 const MAX_STOPS = [7, 14, 30, 60, 90, 120, 180, 270, 365, 545, 730, 1095, 1825, 3650]; // days
 const nearest = (stops: number[], v: number) =>
   stops.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(stops[best] - v) ? i : best), 0);
@@ -152,6 +153,20 @@ export function Settings() {
           <div className="small muted">
             How sure the app wants to be that you still remember a card when it comes back. Higher means shorter intervals and more reviews;
             at 95% a card takes about 9 “Got it” answers to reach a year.
+          </div>
+        </label>
+        <label className="field">
+          <span>Leech after: {s.leechLapses ? `${s.leechLapses} lapses` : 'off'}</span>
+          <input
+            type="range"
+            min={0}
+            max={LEECH_STOPS.length - 1}
+            value={nearest(LEECH_STOPS, s.leechLapses)}
+            onChange={(e) => update({ leechLapses: LEECH_STOPS[Number(e.target.value)] })}
+          />
+          <div className="small muted">
+            A lapse is forgetting a card you had learned. A card forgotten this often is a leech: the app stops to help you
+            with it (breakdown, mnemonic, reset or ban) and lists it under Leeches.
           </div>
         </label>
         <Toggle label="Auto-advance after “Got it”" sub="Moves on after about 1 second" checked={s.autoAdvance} onChange={(v) => update({ autoAdvance: v })} />

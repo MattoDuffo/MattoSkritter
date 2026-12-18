@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { STAT_KINDS, type StatKind } from './lib/statDetail';
 
-export type CollectionKind = 'studied' | 'chars' | 'new';
-const KINDS: CollectionKind[] = ['studied', 'chars', 'new'];
+export type CollectionKind = 'studied' | 'chars' | 'new' | 'leeches';
+const KINDS: CollectionKind[] = ['studied', 'chars', 'new', 'leeches'];
 
 export type Route =
   | { name: 'home' }
   | { name: 'session' }
   | { name: 'learn' }
+  | { name: 'drill' }
   | { name: 'lists' }
   | { name: 'list'; id: number }
   | { name: 'word'; id: string }
@@ -28,6 +29,8 @@ export function parseHash(hash: string): Route {
       return { name: 'session' };
     case 'learn':
       return { name: 'learn' };
+    case 'drill':
+      return { name: 'drill' };
     case 'lists':
       return { name: 'lists' };
     case 'list':

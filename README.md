@@ -9,6 +9,7 @@ A personal Skritter-style app for learning to **write Mandarin characters** (Sim
 - **Stubbornness slider** for new words, **remembered session size**, **dark mode**, **add/edit words in the app**
 - Full **CC-CEDICT** dictionary search (hanzi, pinyin with/without tones, English)
 - **Character breakdowns**: components, meaning and sound parts, related characters, and parts coloured on the writing card
+- **Leech handling**: cards you keep forgetting are flagged, with help to fix them (mnemonic, start over, ban) and a leech practice session
 - **Example sentences** (Tatoeba) on every word page and while studying, easiest for you first, with pinyin and audio
 - Progress stats, daily goal, streak, review forecast, heatmap
 - Works **offline**; backup/restore to a file (Files / iCloud Drive)
