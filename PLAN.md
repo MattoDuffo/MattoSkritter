@@ -207,8 +207,8 @@ Your must-haves (section 0) are built in Phases 0–3. Further ideas to choose f
 
 ### Phase 7 — Example sentences and character breakdown (in progress)
 Detailed plan: [docs/plan-sentences-and-components.md](docs/plan-sentences-and-components.md).
-- [ ] Character breakdown data (Make Me a Hanzi `dictionary.txt` → `chars.json`) and `src/lib/chars.ts`.
-- [ ] Breakdown card on the word page: components (meaning / sound), hint, sound check, "also uses".
+- [x] Character breakdown data (Make Me a Hanzi `dictionary.txt` → `chars.json`) and `src/lib/chars.ts`.
+- [x] Breakdown card on the word page: components (meaning / sound), hint, sound check, "also uses".
 - [ ] Component stroke colouring on the writing card, hint on the intro card, mnemonic pre-fill.
 - [ ] Example sentence data (Tatoeba, simplified, segmented, with pinyin) → `sentences.v1.json` + index.
 - [ ] Examples card on the word page (pinyin toggle, audio, tappable words).

@@ -1,6 +1,7 @@
 // Builds the static data the app loads at runtime into public/data (git-ignored):
 //  - strokes/<char>.json  from hanzi-writer-data (Make Me a Hanzi, Arphic PL / LGPL)
 //  - dict.json            compact CC-CEDICT (CC BY-SA 4.0) from cedict-json
+//  - chars.v1.json       character breakdowns from Make Me a Hanzi dictionary.txt (LGPL)
 //  - skritter/*.txt|tsv   the user's Skritter exports + index.json
 import fs from 'node:fs';
 import path from 'node:path';
@@ -72,6 +73,35 @@ if (!fs.existsSync(homOut)) {
   }
   fs.writeFileSync(homOut, JSON.stringify(best));
   console.log(`homophones: ${Object.keys(best).length} syllables`);
+}
+
+// 2c. Character breakdowns: { [char]: [definition, pinyin, decomposition, etymology type, hint,
+// semantic part, phonetic part, radical, strokes] }. `strokes` has one letter per stroke: the
+// index of the top-level component that stroke belongs to, or '-' when it isn't matched.
+const charsOut = path.join(out, 'chars.v1.json');
+if (!fs.existsSync(charsOut)) {
+  const src = path.join(root, 'data', 'makemeahanzi', 'dictionary.txt');
+  const chars = {};
+  for (const line of fs.readFileSync(src, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const d = JSON.parse(line);
+    const e = d.etymology ?? {};
+    chars[d.character] = [
+      d.definition ?? '',
+      (d.pinyin ?? []).join(', '),
+      d.decomposition ?? '',
+      e.type ?? '',
+      e.hint ?? '',
+      e.semantic ?? '',
+      e.phonetic ?? '',
+      d.radical ?? '',
+      (d.matches ?? []).map((m) => (Array.isArray(m) && m.length ? String(m[0]) : '-')).join(''),
+    ];
+  }
+  fs.writeFileSync(charsOut, JSON.stringify(chars));
+  console.log(`chars: ${Object.keys(chars).length} characters`);
+} else {
+  console.log('chars: already present');
 }
 
 // 3. Skritter exports bundled for one-tap import

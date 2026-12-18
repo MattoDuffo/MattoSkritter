@@ -8,6 +8,7 @@ A personal Skritter-style app for learning to **write Mandarin characters** (Sim
 - Your **Skritter lists built in** (one-tap import), plus import of any Skritter export file
 - **Stubbornness slider** for new words, **remembered session size**, **dark mode**, **add/edit words in the app**
 - Full **CC-CEDICT** dictionary search (hanzi, pinyin with/without tones, English)
+- **Character breakdowns** on every word page: components, meaning and sound parts, and related characters
 - Progress stats, daily goal, streak, review forecast, heatmap
 - Works **offline**; backup/restore to a file (Files / iCloud Drive)
 

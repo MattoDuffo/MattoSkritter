@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/icons';
+import { Breakdown } from '../components/Breakdown';
 import { Pinyin, TopBar, useToast } from '../components/common';
 import { Grid, Writer } from '../components/Writer';
 import { speak } from '../lib/audio';
+import { loadChars } from '../lib/chars';
 import { db, PART_LABEL, type Item, type Word, type WordList } from '../lib/db';
 import { dictLoaded, loadDict, lookup, type DictEntry } from '../lib/dict';
 import { hanChars } from '../lib/pinyin';
@@ -19,6 +21,8 @@ export function WordPage({ id }: { id: string }) {
   const [dict, setDict] = useState<DictEntry[]>([]);
   const [nonce, setNonce] = useState(0);
   const [notes, setNotes] = useState('');
+  const [charsReady, setCharsReady] = useState(false);
+  const [studied, setStudied] = useState<Set<string>>(new Set());
   const [toast, showToast] = useToast();
 
   const load = async () => {
@@ -33,6 +37,15 @@ export function WordPage({ id }: { id: string }) {
     load();
     loadDict()
       .then(() => setDict(lookup(id)))
+      .catch(() => undefined);
+    // the dictionary ranks related characters by how common they are, so wait for both
+    Promise.all([loadChars(), loadDict()])
+      .then(() => setCharsReady(true))
+      .catch(() => undefined);
+    db.words
+      .toCollection()
+      .primaryKeys()
+      .then((ids) => setStudied(new Set(ids.flatMap((w) => hanChars(String(w))))))
       .catch(() => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -202,6 +215,8 @@ export function WordPage({ id }: { id: string }) {
           </div>
         </div>
       )}
+
+      {charsReady && <Breakdown word={id} studied={studied} />}
 
       {dict.length > 0 && (
         <div className="card">

@@ -119,6 +119,13 @@ function commonness(word: string): number {
   return min === Infinity ? 1 : min;
 }
 
+/** How many dictionary words use this character (0 if the dictionary isn't loaded). */
+export function charUsage(c: string): number {
+  if (!rows) return 0;
+  commonness(c);
+  return charFreq!.get(c) ?? 0;
+}
+
 function ensureIdx() {
   if (!rows) return;
   if (!plainIdx) plainIdx = rows.map((r) => plain(r[2]));

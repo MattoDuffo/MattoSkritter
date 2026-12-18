@@ -1072,3 +1072,85 @@ button.stat:active {
   background: var(--c);
   margin-right: 5px;
 }
+
+/* Character breakdown (word page) */
+.breakdown + .breakdown {
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.breakdown-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.breakdown-head .han {
+  font-size: 28px;
+}
+.breakdown-text {
+  margin: 0 0 10px;
+}
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 76px;
+  max-width: 120px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.part.role-meaning {
+  border-color: var(--g4);
+}
+.part.role-sound {
+  border-color: var(--g3);
+}
+.part-char {
+  font-size: 30px;
+  line-height: 1.2;
+}
+.part-role {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+}
+.part.role-meaning .part-role {
+  color: var(--g4);
+}
+.part.role-sound .part-role {
+  color: var(--g3);
+}
+.part-pinyin {
+  font-size: 13px;
+}
+.part-meaning {
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.family {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.family-char {
+  font-size: 18px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
