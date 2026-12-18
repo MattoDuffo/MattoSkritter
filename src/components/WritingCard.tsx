@@ -1,13 +1,15 @@
 import type HanziWriter from 'hanzi-writer';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { speak } from '../lib/audio';
 import { charInfo, components } from '../lib/chars';
+import { sentencesFor } from '../lib/sentences';
 import type { StoredCard, Word } from '../lib/db';
 import { hanChars } from '../lib/pinyin';
 import { schedOpts, type Settings } from '../lib/settings';
 import type { Grade4 } from '../lib/srs';
 import { PartsLine, PartsOverlay, useCharsReady } from './Breakdown';
 import { GradeBar, Pinyin, useCanvasSize } from './common';
+import { ExampleSentence, useExampleData } from './Examples';
 import { Icon } from './icons';
 import { Grid, restartWriterQuiz, revealWriterChar, Writer } from './Writer';
 
@@ -74,6 +76,10 @@ export function WritingCard({
   // grading step: the character's parts shown in colour
   const [partsShown, setPartsShown] = useState(false);
   const charsReady = useCharsReady();
+  // last character's grading step: an example sentence over the canvas
+  const [exampleShown, setExampleShown] = useState(false);
+  const known = useExampleData();
+  const hasExample = settings.exampleSentences && !!known && sentencesFor(word.simp, known, 1).length > 0;
   const writerRef = useRef<HanziWriter | null>(null);
   const cur = useRef<CharResult>({ mistakes: 0, drawn: 0, hinted: false, revealed: false });
   const stroke = useRef(0);
@@ -83,6 +89,7 @@ export function WritingCard({
     stroke.current = 0;
     setShowOutline(false);
     setPartsShown(false);
+    setExampleShown(false);
   };
   useEffect(resetChar, [idx]);
 
@@ -270,6 +277,11 @@ export function WritingCard({
           }}
         />
         {partsShown && charDone && <PartsOverlay char={chars[idx]} size={size} />}
+        {exampleShown && charDone && (
+          <div className="example-overlay">
+            <ExampleSentence word={word.simp} />
+          </div>
+        )}
       </div>
       {awaitNext && (
         <>
@@ -329,14 +341,25 @@ export function WritingCard({
             {curResult.revealed ? ' · revealed' : ''}
             {last && capBefore < 4 && ` · word graded by its worst character`}
           </div>
-          {charsReady && <CharParts char={chars[idx]} shown={partsShown} onToggle={() => setPartsShown(!partsShown)} />}
+          <CharParts
+            char={charsReady ? chars[idx] : ''}
+            shown={partsShown}
+            onToggle={() => setPartsShown(!partsShown)}
+            extra={
+              last && hasExample ? (
+                <button className="show-pinyin" onClick={() => setExampleShown(!exampleShown)} aria-pressed={exampleShown}>
+                  {exampleShown ? 'Hide example' : 'Example'}
+                </button>
+              ) : null
+            }
+          />
           <GradeBar
             key={`${idx}-${nonce}-${shownDone}`}
             card={last ? card : undefined}
             sched={schedOpts(settings)}
             cap={last ? capBefore : undefined}
             auto={auto}
-            autoAdvance={settings.autoAdvance && !shownDone && !partsShown}
+            autoAdvance={settings.autoAdvance && !shownDone && !partsShown && !exampleShown}
             onGrade={gradeCurrent}
           />
         </>
@@ -346,17 +369,22 @@ export function WritingCard({
   );
 }
 
-/** Grading step: how the character is built, and a button to colour its parts on the canvas. */
-function CharParts({ char, shown, onToggle }: { char: string; shown: boolean; onToggle: () => void }) {
-  if (!components(char).length && !charInfo(char)?.hint) return null;
+/** Grading step: how the character is built, a button to colour its parts, and `extra` buttons. */
+function CharParts({ char, shown, onToggle, extra }: { char: string; shown: boolean; onToggle: () => void; extra?: ReactNode }) {
+  const parts = char ? components(char).length > 0 : false;
+  const line = char && (parts || !!charInfo(char)?.hint);
+  if (!line && !extra) return null;
   return (
     <div className="char-parts">
-      <PartsLine char={char} />
-      {components(char).length > 0 && (
-        <button className="show-pinyin" onClick={onToggle} aria-pressed={shown}>
-          {shown ? 'Hide parts' : 'Show parts'}
-        </button>
-      )}
+      {line && <PartsLine char={char} />}
+      <div className="row" style={{ justifyContent: 'center', gap: 8 }}>
+        {parts && (
+          <button className="show-pinyin" onClick={onToggle} aria-pressed={shown}>
+            {shown ? 'Hide parts' : 'Show parts'}
+          </button>
+        )}
+        {extra}
+      </div>
     </div>
   );
 }

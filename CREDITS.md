@@ -9,3 +9,8 @@
 - **Hanzi Writer** — MIT. https://hanziwriter.org
 - **ts-fsrs** — MIT. https://github.com/open-spaced-repetition/ts-fsrs
 - **HSK 1–6 word lists** (HSK 2.0) — from [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) by Yanis Zafirópulos, MIT License (definitions from CC-CEDICT). Built into the app as `src/data/hsk.json`.
+- **Tatoeba** example sentences — Creative Commons Attribution 2.0 France (CC BY 2.0 FR), via the
+  `tatoeba-sentence-pairs-in-mandarin-chinese-english` npm package (MIT). https://tatoeba.org
+- **jieba** word frequencies (`extra_dict/dict.txt.small`, to split sentences into words) — MIT. Vendored in `data/jieba/`.
+  https://github.com/fxsjy/jieba
+- **pinyin-pro** (build time only, readings of characters in sentences) — MIT. https://github.com/zh-lx/pinyin-pro

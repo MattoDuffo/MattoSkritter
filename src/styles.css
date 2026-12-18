@@ -1198,3 +1198,85 @@ svg.parts-overlay {
   align-items: center;
   gap: 2px;
 }
+
+/* Example sentences */
+.sentence {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.card .sentence:last-of-type {
+  border-bottom: 0;
+}
+.sentence-zh-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.sentence-zh {
+  flex: 1;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.sentence-zh.with-pinyin {
+  line-height: 2.1;
+}
+.sentence-zh ruby {
+  ruby-position: over;
+}
+.sentence-zh rt {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.sentence-zh .tok.target {
+  color: var(--accent);
+  font-weight: 600;
+}
+.sentence-zh .tok.tappable {
+  cursor: pointer;
+}
+.sentence-zh .tok.tappable:active {
+  background: var(--accent-soft);
+  border-radius: 4px;
+}
+.sentence-en {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.icon-btn.small-icon {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.icon-btn.small-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.example-one {
+  width: 100%;
+  max-width: 520px;
+  margin: 10px auto 0;
+  text-align: left;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.example-one .sentence {
+  border-bottom: 0;
+}
+.example-one .sentence-zh {
+  font-size: 18px;
+}
+.example-overlay {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+}
+.example-overlay .example-one {
+  margin: 0;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}

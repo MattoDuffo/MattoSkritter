@@ -1,5 +1,11 @@
 # Plan: example sentences (1) and character breakdown (2)
 
+**Status: built (2026-12-18).** Differences from the plan below: sentences are split into words with
+jieba's word frequencies (most probable split, `data/jieba/`) rather than plain longest match, with
+small reading rules for 得 and 长得; the sentence data is about 2.6 MB gzipped (sentence-index 0.36 MB +
+sentences 2.3 MB), more than estimated; on writing cards the sentence opens from an **Example**
+button over the canvas, because the grading step has no room for it.
+
 Both features follow the pattern the app already uses for the dictionary: `scripts/build-data.mjs`
 turns open data into compact JSON in `public/data/`, the app downloads it lazily the first time it
 is needed, and the service worker keeps it for offline use (`/data/` is cached CacheFirst in

@@ -6,6 +6,7 @@ import type { Settings } from '../lib/settings';
 import { components } from '../lib/chars';
 import { PartsLine, PartsOverlay, useCharsReady } from './Breakdown';
 import { Pinyin } from './common';
+import { ExampleSentence } from './Examples';
 import { Icon } from './icons';
 import { Grid, Writer } from './Writer';
 
@@ -65,6 +66,7 @@ export function IntroCard({
             )}
           </div>
         )}
+        {settings.exampleSentences && <ExampleSentence word={word.simp} />}
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
           <button className="icon-btn" onClick={() => speak(word.simp, word.pinyin)} aria-label="Play audio">
             <Icon.sound />

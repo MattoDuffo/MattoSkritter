@@ -8,7 +8,8 @@ A personal Skritter-style app for learning to **write Mandarin characters** (Sim
 - Your **Skritter lists built in** (one-tap import), plus import of any Skritter export file
 - **Stubbornness slider** for new words, **remembered session size**, **dark mode**, **add/edit words in the app**
 - Full **CC-CEDICT** dictionary search (hanzi, pinyin with/without tones, English)
-- **Character breakdowns** on every word page: components, meaning and sound parts, and related characters
+- **Character breakdowns**: components, meaning and sound parts, related characters, and parts coloured on the writing card
+- **Example sentences** (Tatoeba) on every word page and while studying, easiest for you first, with pinyin and audio
 - Progress stats, daily goal, streak, review forecast, heatmap
 - Works **offline**; backup/restore to a file (Files / iCloud Drive)
 
@@ -45,4 +46,5 @@ stroke data from `hanzi-writer-data` and the dictionary from `cedict-json`. Your
 
 - Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), CC BY-SA 4.0
 - Stroke data: [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) via [Hanzi Writer](https://hanziwriter.org) data, Arphic Public License / LGPL
+- Example sentences: [Tatoeba](https://tatoeba.org), CC BY 2.0 FR; word splitting with [jieba](https://github.com/fxsjy/jieba) frequencies (MIT)
 - Scheduling: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), MIT

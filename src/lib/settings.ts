@@ -13,6 +13,8 @@ export interface Settings {
   autoAdvance: boolean;
   theme: 'auto' | 'light' | 'dark';
   autoplayAudio: boolean;
+  /** an example sentence on answers, new words and written words */
+  exampleSentences: boolean;
   /** '' automatic, 'system' = iOS Read & Speak voice, or a voiceURI */
   voice: string;
   grid: 'mi' | 'tian' | 'none';
@@ -41,6 +43,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autoAdvance: true,
   theme: 'auto',
   autoplayAudio: true,
+  exampleSentences: true,
   voice: '',
   grid: 'mi',
   leniency: 1.8,

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/icons';
 import { Breakdown } from '../components/Breakdown';
+import { ExamplesCard } from '../components/Examples';
 import { Pinyin, TopBar, useToast } from '../components/common';
 import { Grid, Writer } from '../components/Writer';
 import { speak } from '../lib/audio';
@@ -220,6 +221,8 @@ export function WordPage({ id }: { id: string }) {
           </div>
         </div>
       )}
+
+      <ExamplesCard word={id} />
 
       {charsReady && <Breakdown word={id} studied={studied} />}
 

@@ -4,6 +4,7 @@ import type { StoredCard, Word } from '../lib/db';
 import { schedOpts, type Settings } from '../lib/settings';
 import type { Grade4 } from '../lib/srs';
 import { GradeBar, Pinyin } from './common';
+import { ExampleSentence } from './Examples';
 import { Icon } from './icons';
 
 /** Definition (what does it mean?) and Reading (how is it pronounced?) cards: reveal, then self-grade. */
@@ -50,6 +51,7 @@ export function RevealCard({
             <button className="icon-btn" style={{ marginTop: 12 }} onClick={() => speak(word.simp, word.pinyin)} aria-label="Play audio">
               <Icon.sound />
             </button>
+            {settings.exampleSentences && <ExampleSentence word={word.simp} />}
           </div>
         ) : (
           <div className="small muted" style={{ marginTop: 18 }}>

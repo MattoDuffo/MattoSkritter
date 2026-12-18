@@ -156,6 +156,12 @@ export function Settings() {
         </label>
         <Toggle label="Auto-advance after “Got it”" sub="Moves on after about 1 second" checked={s.autoAdvance} onChange={(v) => update({ autoAdvance: v })} />
         <Toggle label="Play audio automatically" checked={s.autoplayAudio} onChange={(v) => update({ autoplayAudio: v })} />
+        <Toggle
+          label="Example sentences while studying"
+          sub="On answers and new words; on writing cards, tap Example"
+          checked={s.exampleSentences}
+          onChange={(v) => update({ exampleSentences: v })}
+        />
         {canSpeak() && <VoicePicker value={s.voice} onChange={(v) => update({ voice: v })} />}
       </div>
 
@@ -281,7 +287,7 @@ export function Settings() {
         </div>
       </div>
       <p className="small muted center">
-        MattoSkritter · Dictionary: CC-CEDICT (CC BY-SA 4.0) · Strokes: Make Me a Hanzi / Hanzi Writer (Arphic PL)
+        MattoSkritter · Dictionary: CC-CEDICT (CC BY-SA 4.0) · Strokes: Make Me a Hanzi / Hanzi Writer (Arphic PL) · Character breakdowns: Make Me a Hanzi (LGPL) · Example sentences: Tatoeba (CC BY 2.0 FR)
       </p>
       {toast}
     </div>
