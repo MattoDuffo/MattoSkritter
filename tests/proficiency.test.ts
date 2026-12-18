@@ -76,3 +76,30 @@ describe('proficiency levels', () => {
     expect(sampleTimes('5y', now).length).toBeLessThan(300);
   });
 });
+
+it('gives each word its current level, matching the chart counts', async () => {
+  const { wordLevels } = await import('../src/lib/proficiency');
+  const D = 86_400_000;
+  const input = {
+    words: [
+      { id: '好', since: 0 },
+      { id: '都', since: 0 },
+      { id: '新', since: 0 },
+    ],
+    reviews: [
+      // 好: remembered across days, growing strength
+      { wordId: '好', grade: 3 as const, ts: 0 },
+      { wordId: '好', grade: 3 as const, ts: 1 * D },
+      { wordId: '好', grade: 3 as const, ts: 4 * D },
+      // 都: forgotten every time
+      { wordId: '都', grade: 1 as const, ts: 0 },
+      { wordId: '都', grade: 1 as const, ts: 1 * D },
+    ],
+  };
+  const levels = wordLevels(input, 5 * D);
+  expect(levels.get('好')).toBe('learned');
+  expect(levels.get('都')).toBe('none');
+  expect(levels.get('新')).toBe('none');
+  const counts = levelHistory(input, [5 * D])[0];
+  expect(counts.learned).toBe([...levels.values()].filter((l) => l === 'learned').length);
+});

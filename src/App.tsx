@@ -7,6 +7,7 @@ import { Collection } from './screens/Collection';
 import { Home } from './screens/Home';
 import { ListDetail, Lists } from './screens/Lists';
 import { Search } from './screens/Search';
+import { Reading } from './screens/Reading';
 import { Session } from './screens/Session';
 import { Settings } from './screens/Settings';
 import { StatDetail } from './screens/StatDetail';
@@ -33,7 +34,7 @@ export function App() {
     else document.documentElement.setAttribute('data-theme', t);
   }, [settings?.theme]);
 
-  const showTabs = route.name !== 'session' && route.name !== 'learn' && route.name !== 'drill' && route.name !== 'welcome';
+  const showTabs = route.name !== 'session' && route.name !== 'learn' && route.name !== 'drill' && route.name !== 'read' && route.name !== 'welcome';
 
   return (
     <div className="app">
@@ -41,6 +42,7 @@ export function App() {
       {route.name === 'session' && <Session key={location.hash} />}
       {route.name === 'learn' && <Session key={location.hash} learn />}
       {route.name === 'drill' && <Session key={location.hash} drill />}
+      {route.name === 'read' && <Reading />}
       {route.name === 'lists' && <Lists />}
       {route.name === 'list' && <ListDetail id={route.id} />}
       {route.name === 'word' && <WordPage key={route.id} id={route.id} />}

@@ -91,6 +91,15 @@ export type LevelCounts = Record<Level, number>;
 
 /** Count of words at each level at each of the given times (ascending). */
 export function levelHistory(input: LevelInput, times: number[]): LevelCounts[] {
+  return replay(input, times).counts;
+}
+
+/** Each word's level now (or at `at`): the same levels the progress chart counts. */
+export function wordLevels(input: LevelInput, at = Date.now()): Map<string, Level> {
+  return replay(input, [at]).level;
+}
+
+function replay(input: LevelInput, times: number[]): { counts: LevelCounts[]; level: Map<string, Level> } {
   type Ev = { ts: number; kind: 0 | 1 | 2; wordId: string; grade?: 1 | 2 | 3 | 4; strength?: number };
   const evs: Ev[] = [];
   const counted = new Set<string>();
@@ -128,7 +137,7 @@ export function levelHistory(input: LevelInput, times: number[]): LevelCounts[] 
     }
     out.push({ ...counts });
   }
-  return out;
+  return { counts: out, level };
 }
 
 /**

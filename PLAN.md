@@ -220,6 +220,12 @@ Detailed plan: [docs/plan-sentences-and-components.md](docs/plan-sentences-and-c
       (draft from the breakdown), and Keep going / Start word over / Ban word.
 - [x] Leeches list (from Home), with "Practise leeches now" (all leech cards, due or not); Leech marker on the word page.
 
+### Phase 9 — Reading practice ✅ done (2026-12-18)
+- [x] A mode (Home → Reading practice) that shows example sentences made only of your Learned and Easy
+      words (green and blue on the Progress chart), or with at most one new word if you choose.
+- [x] Read, then check with pinyin, audio and the translation; tap a word for its meaning. No grading,
+      no effect on reviews. Sentences seen recently come last.
+
 ---
 
 ## 4b. Skritter export format (from your 5 real exports)

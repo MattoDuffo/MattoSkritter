@@ -140,6 +140,9 @@ export function Home() {
         <button className="btn big" disabled={status.newAvailable === 0} onClick={() => go({ name: 'learn' })}>
           Learn new words
         </button>
+        <button className="btn big" onClick={() => go({ name: 'read' })}>
+          Reading practice
+        </button>
       </div>
 
       {status.leeches > 0 && (

@@ -9,6 +9,7 @@ export type Route =
   | { name: 'session' }
   | { name: 'learn' }
   | { name: 'drill' }
+  | { name: 'read' }
   | { name: 'lists' }
   | { name: 'list'; id: number }
   | { name: 'word'; id: string }
@@ -31,6 +32,8 @@ export function parseHash(hash: string): Route {
       return { name: 'learn' };
     case 'drill':
       return { name: 'drill' };
+    case 'read':
+      return { name: 'read' };
     case 'lists':
       return { name: 'lists' };
     case 'list':

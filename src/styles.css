@@ -1351,3 +1351,91 @@ svg.parts-overlay {
 .due-parts {
   color: var(--text-2);
 }
+
+/* Reading practice */
+.reading-mode {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.reading-mode .pill {
+  border: 0;
+  font-size: 13px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+.reading-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+}
+.reading-zh {
+  font-size: 30px;
+  line-height: 1.6;
+  text-align: center;
+}
+.reading-zh.with-pinyin {
+  line-height: 2.2;
+}
+.reading-zh ruby {
+  ruby-position: over;
+}
+.reading-zh rt {
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.reading-zh .tok.tappable {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.reading-zh .tok.new-word {
+  text-decoration: underline dotted var(--accent);
+  text-underline-offset: 6px;
+}
+.reading-zh .tok.picked {
+  background: var(--accent-soft);
+}
+.reading-en {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 17px;
+  color: var(--text-2);
+}
+.reading-word {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+}
+.reading-word .grow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.reading-word-han {
+  font-size: 26px;
+}
+.reading-word-def {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.new-word-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.btn.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}

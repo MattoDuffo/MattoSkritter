@@ -33,6 +33,8 @@ export interface Settings {
   targetRecall: number;
   /** a card becomes a leech after this many lapses (0 = never) */
   leechLapses: number;
+  /** reading practice: how many words in a sentence may be ones you don't know yet (0 or 1) */
+  readingNewWords: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxIntervalDays: 365,
   targetRecall: 0.95,
   leechLapses: 6,
+  readingNewWords: 0,
 };
 
 /** The scheduling settings, as the scheduler takes them. */

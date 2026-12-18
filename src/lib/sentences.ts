@@ -43,7 +43,12 @@ export function loadSentences(): Promise<void> {
   return loading;
 }
 
-const toSentence = (r: SentenceRow): Sentence => ({ tokens: r[0].split(' '), pinyin: r[1].split(' '), en: r[2] });
+/** Every sentence (after loadSentences), as stored. */
+export function sentenceRows(): SentenceRow[] {
+  return rows ?? [];
+}
+
+export const toSentence = (r: SentenceRow): Sentence => ({ tokens: r[0].split(' '), pinyin: r[1].split(' '), en: r[2] });
 
 const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
 
